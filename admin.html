@@ -1,0 +1,3192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TuAlojamiento — Sistema de Reservas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --sand: #f5f0e8;
+  --sand-dark: #e8e0d0;
+  --cream: #faf8f4;
+  --text: #1a1612;
+  --text-muted: #6b6258;
+  --text-light: #9b9088;
+  --accent: #8B6F47;
+  --accent-hover: #6d5438;
+  --accent-light: #f0e8da;
+  --success: #2d7a4f;
+  --success-bg: #e8f5ee;
+  --warning: #b8600a;
+  --warning-bg: #fdf0e0;
+  --danger: #c0392b;
+  --danger-bg: #fdecea;
+  --sidebar-w: 240px;
+  --border: 1px solid rgba(26,22,18,0.1);
+  --radius: 10px;
+  --shadow: 0 2px 16px rgba(0,0,0,0.06);
+}
+
+html { font-size: 15px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--text);
+  color: #e8e0d0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.logo-mark {
+  width: 34px;
+  height: 34px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: 15px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #9b9088;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: #e8e0d0;
+}
+
+.nav-item.active {
+  background: var(--accent);
+  color: white;
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-info { display: flex; flex-direction: column; }
+.user-name { font-size: 13px; font-weight: 500; color: #e8e0d0; }
+.user-plan { font-size: 11px; color: #6b6258; }
+
+/* ===== MAIN ===== */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  background: white;
+  border-bottom: var(--border);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 500;
+  flex: 1;
+}
+
+.topbar-actions { display: flex; gap: 8px; }
+
+/* ===== SECTIONS ===== */
+.section { display: none; padding: 28px 32px; }
+.section.active { display: block; }
+
+/* ===== STATS ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-value { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 500; color: var(--text); }
+.stat-delta { font-size: 12px; }
+.stat-delta.positive { color: var(--success); }
+.stat-delta.neutral { color: var(--text-muted); }
+.stat-delta.negative { color: var(--danger); }
+
+/* ===== CARDS ===== */
+.card {
+  background: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+}
+.card.mt-1 { margin-top: 20px; }
+.card-title { font-size: 16px; font-weight: 500; margin-bottom: 16px; }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-header h2 { font-size: 15px; font-weight: 500; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* ===== ARRIVALS ===== */
+.arrivals-list { display: flex; flex-direction: column; gap: 10px; }
+
+.arrival-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--sand);
+}
+
+.arrival-avatar {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; color: white;
+  flex-shrink: 0;
+}
+
+.arrival-info { flex: 1; }
+.arrival-name { font-size: 13px; font-weight: 500; }
+.arrival-detail { font-size: 11px; color: var(--text-muted); }
+.arrival-date { font-size: 12px; color: var(--accent); font-weight: 500; }
+
+/* ===== CHANNEL STATUS ===== */
+.channels-status { display: flex; flex-direction: column; gap: 12px; }
+
+.channel-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: var(--border);
+}
+.channel-item:last-child { border-bottom: none; }
+
+.channel-info { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.channel-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.status-badge.connected { background: var(--success-bg); color: var(--success); }
+.status-badge.disconnected { background: var(--sand); color: var(--text-muted); }
+
+/* ===== OCCUPANCY CALENDAR ===== */
+.occupancy-calendar {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+}
+
+.occ-day {
+  text-align: center;
+}
+.occ-date { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
+.occ-bar {
+  height: 40px;
+  border-radius: 4px;
+  background: var(--sand);
+  position: relative;
+  overflow: hidden;
+}
+.occ-fill {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: height 0.4s;
+}
+.occ-room-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== BADGES ===== */
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+.badge-info { background: #e0ecff; color: #1a5cb8; }
+
+/* ===== FILTERS ===== */
+.filters-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 9px 14px;
+  border: var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  background: white;
+}
+.search-input:focus { border-color: var(--accent); }
+
+.filter-select {
+  padding: 9px 14px;
+  border: var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  background: white;
+  cursor: pointer;
+  min-width: 150px;
+}
+
+/* ===== TABLE ===== */
+.reservas-table-wrap { overflow-x: auto; }
+
+.reservas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.reservas-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-bottom: var(--border);
+  background: var(--sand);
+}
+
+.reservas-table td {
+  padding: 12px 14px;
+  border-bottom: var(--border);
+  vertical-align: middle;
+}
+
+.reservas-table tr:hover td { background: var(--sand); }
+.reservas-table tr:last-child td { border-bottom: none; }
+
+.huesped-cell { display: flex; align-items: center; gap: 10px; }
+.huesped-avatar {
+  width: 30px; height: 30px;
+  background: var(--accent-light);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
+  flex-shrink: 0;
+}
+
+.canal-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.canal-airbnb { background: #ffe0e1; color: #c0392b; }
+.canal-booking { background: #e0e8ff; color: #003580; }
+.canal-directo { background: var(--accent-light); color: var(--accent); }
+.canal-alquiler { background: #e0ffe8; color: #1a7a3c; }
+.canal-vrbo { background: #fff0e0; color: #b86a00; }
+.canal-instagram { background: #f0e0ff; color: #6a2a9b; }
+.canal-whatsapp { background: #e0ffe0; color: #1a8a2c; }
+
+.estado-badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.estado-confirmada { background: var(--success-bg); color: var(--success); }
+.estado-pendiente { background: var(--warning-bg); color: var(--warning); }
+.estado-cancelada { background: var(--danger-bg); color: var(--danger); }
+.estado-completada { background: var(--sand); color: var(--text-muted); }
+
+.table-actions { display: flex; gap: 6px; }
+.btn-icon {
+  background: none;
+  border: var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: all 0.15s;
+}
+.btn-icon:hover { background: var(--sand); color: var(--text); }
+.btn-icon.danger:hover { background: var(--danger-bg); color: var(--danger); border-color: #f0b0aa; }
+
+/* ===== CALENDAR ===== */
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.calendar-controls h2 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 500; flex: 1; text-align: center; }
+
+.big-calendar {
+  background: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.cal-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: var(--text);
+  color: white;
+}
+.cal-day-name {
+  text-align: center;
+  padding: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.cal-cell {
+  min-height: 90px;
+  border-right: var(--border);
+  border-bottom: var(--border);
+  padding: 6px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.cal-cell:hover { background: var(--sand); }
+.cal-cell.other-month { background: #fafafa; }
+.cal-cell.today { background: var(--accent-light); }
+.cal-cell:nth-child(7n) { border-right: none; }
+
+.cal-date {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.cal-cell.today .cal-date {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.cal-event {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: white;
+}
+
+/* ===== HABITACIONES ===== */
+.section-actions { margin-bottom: 20px; }
+
+.habitaciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.habitacion-card {
+  background: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.habitacion-color-bar { height: 5px; }
+
+.habitacion-body { padding: 16px; }
+.habitacion-name { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+.habitacion-tipo { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+
+.habitacion-stats {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.hab-stat { display: flex; flex-direction: column; gap: 2px; }
+.hab-stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+.hab-stat-value { font-size: 16px; font-weight: 500; font-family: 'Cormorant Garamond', serif; }
+
+.habitacion-actions { display: flex; gap: 8px; }
+
+/* ===== CHANNELS GRID ===== */
+.channels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.channel-card {
+  background: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.channel-logo {
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 0.02em;
+}
+.airbnb-logo { background: #FF5A5F; }
+.booking-logo { background: #003580; }
+.alquiler-logo { background: #1a7a3c; }
+.vrbo-logo { background: #3D5AFE; }
+.mp-logo { background: #009ee3; }
+.meta-logo { background: #1877F2; }
+
+.channel-card h3 { font-size: 15px; font-weight: 500; }
+.channel-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+.channel-field { display: flex; flex-direction: column; gap: 6px; }
+.channel-field label { font-size: 12px; color: var(--text-muted); }
+.channel-field input {
+  padding: 8px 12px;
+  border: var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+.channel-field input:focus { border-color: var(--accent); }
+
+.channel-btn { width: 100%; margin-top: auto; }
+
+/* ===== CONFIG ===== */
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.form-group label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 9px 12px;
+  border: var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  background: white;
+  color: var(--text);
+  resize: vertical;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--accent); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* TOGGLE */
+.toggle-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: var(--border);
+  font-size: 14px;
+}
+.toggle-item:last-child { border-bottom: none; }
+
+.toggle { position: relative; display: inline-block; width: 44px; height: 24px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; inset: 0;
+  background: var(--sand-dark);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.slider::before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: white;
+  top: 3px; left: 3px;
+  transition: 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.toggle input:checked + .slider { background: var(--accent); }
+.toggle input:checked + .slider::before { transform: translateX(20px); }
+
+/* ===== BUTTONS ===== */
+.btn-primary {
+  background: var(--text);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.btn-primary:hover { background: var(--accent); }
+
+.btn-outline {
+  background: white;
+  color: var(--text);
+  border: var(--border);
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn-outline:hover { background: var(--sand); border-color: var(--accent); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(26,22,18,0.5);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: white;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: var(--border);
+}
+.modal-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 500; }
+
+.modal-close {
+  background: none;
+  border: var(--border);
+  border-radius: 50%;
+  width: 32px; height: 32px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: var(--danger-bg); color: var(--danger); }
+
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  z-index: 300;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.25s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 32px;
+  font-size: 14px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .menu-toggle { display: block; }
+  .section { padding: 20px 16px; }
+  .topbar { padding: 14px 16px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .occupancy-calendar { grid-template-columns: repeat(7, 1fr); }
+}
+
+/* ===== TEMPORADAS ===== */
+.temporadas-list { display: flex; flex-direction: column; gap: 12px; }
+
+.temporada-card {
+  background: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.temporada-color {
+  width: 12px; height: 40px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.temporada-info { flex: 1; }
+.temporada-nombre { font-size: 14px; font-weight: 500; }
+.temporada-fechas { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.temporada-ajuste {
+  font-size: 18px;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+}
+.ajuste-pos { color: var(--success); }
+.ajuste-neg { color: var(--danger); }
+
+/* ===== SERVICIOS ===== */
+.servicios-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.servicio-card {
+  background: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  position: relative;
+}
+.servicio-icono { font-size: 26px; line-height: 1; flex-shrink: 0; }
+.servicio-info .nombre { font-size: 14px; font-weight: 500; }
+.servicio-info .precio { font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+.servicio-info .desc { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.servicio-del {
+  position: absolute; top: 8px; right: 8px;
+  background: none; border: none; cursor: pointer;
+  font-size: 12px; color: var(--text-muted);
+}
+.servicio-del:hover { color: var(--danger); }
+
+.servicios-check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+}
+.servicio-check-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.servicio-check-item:hover { background: var(--sand); }
+.servicio-check-item.selected { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+/* ===== COMUNICACIONES ===== */
+.comunicaciones-list { display: flex; flex-direction: column; gap: 12px; }
+
+.comm-card {
+  background: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.comm-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.comm-body { flex: 1; }
+.comm-titulo { font-size: 14px; font-weight: 500; }
+.comm-when { font-size: 11px; color: var(--text-muted); margin: 3px 0; }
+.comm-preview {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  background: var(--sand);
+  border-radius: 6px;
+  padding: 8px 10px;
+  line-height: 1.5;
+  max-height: 60px;
+  overflow: hidden;
+}
+.comm-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+
+/* ===== REPORTES ===== */
+.reportes-controls { display: flex; gap: 12px; align-items: center; }
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 160px;
+  padding: 0 4px;
+}
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.bar-fill {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+  min-height: 4px;
+  transition: height 0.5s;
+  cursor: pointer;
+}
+.bar-fill:hover { background: var(--accent-hover); }
+.bar-label { font-size: 9px; color: var(--text-muted); }
+.bar-val { font-size: 9px; color: var(--text-muted); font-weight: 500; }
+
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+}
+.donut-svg { flex-shrink: 0; }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+.heatmap-wrap { overflow-x: auto; }
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: 60px repeat(12, 1fr);
+  gap: 3px;
+  min-width: 600px;
+}
+.hm-cell {
+  height: 28px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 500;
+}
+.hm-label { font-size: 11px; color: var(--text-muted); }
+.hm-header { font-size: 10px; color: var(--text-muted); text-align: center; }
+
+/* ===== MOTOR DE RESERVAS ===== */
+.motor-layout { display: flex; gap: 24px; align-items: flex-start; }
+
+.motor-preview {
+  flex-shrink: 0;
+  width: 300px;
+  background: var(--sand);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.motor-widget {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.motor-widget h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+.motor-form .form-row { gap: 10px; }
+.motor-form .form-group { margin-bottom: 10px; }
+.motor-form label { font-size: 11px; }
+.motor-form input, .motor-form select { font-size: 13px; padding: 8px 10px; }
+
+.btn-motor {
+  width: 100%;
+  background: var(--text);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-top: 4px;
+}
+.btn-motor:hover { background: var(--accent); }
+
+.prev-precio-wrap {
+  background: var(--accent-light);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.prev-precio-label { font-size: 12px; color: var(--accent); }
+.prev-precio-valor { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; color: var(--accent); }
+
+.embed-code-wrap { margin-top: 8px; }
+.embed-code {
+  width: 100%;
+  font-family: monospace;
+  font-size: 11px;
+  background: #f0f0f0;
+  border: var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  color: var(--text);
+  resize: none;
+}
+
+/* ===== TARIFAS POR ALOJAMIENTO ===== */
+.tarifas-aloj-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tarifas-aloj-table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: var(--border);
+}
+.tarifas-aloj-table td {
+  padding: 10px 12px;
+  border-bottom: var(--border);
+}
+.tarifas-aloj-table input[type=number] {
+  width: 100px;
+  padding: 5px 8px;
+  border: var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+/* ===== HUESPEDES CRM ===== */
+.crm-stars { color: #f0b429; font-size: 12px; }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR NAV -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-mark">TA</span>
+    <span class="logo-text">TuAlojamiento</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-section="dashboard">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a href="#" class="nav-item" data-section="reservas">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Reservas
+    </a>
+    <a href="#" class="nav-item" data-section="calendario">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      Calendario
+    </a>
+    <a href="#" class="nav-item" data-section="habitaciones">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      Alojamientos
+    </a>
+    <a href="#" class="nav-item" data-section="canales">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      Canales
+    </a>
+    <a href="#" class="nav-item" data-section="caja">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Caja
+    </a>
+    <a href="#" class="nav-item" data-section="huespedes">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Huéspedes
+    </a>
+    <a href="#" class="nav-item" data-section="tarifas">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      Tarifas & Temporadas
+    </a>
+    <a href="#" class="nav-item" data-section="servicios">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Servicios Extras
+    </a>
+    <a href="#" class="nav-item" data-section="comunicaciones">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Comunicaciones
+    </a>
+    <a href="#" class="nav-item" data-section="reportes">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reportes
+    </a>
+    <a href="#" class="nav-item" data-section="motorReservas">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Motor de Reservas
+    </a>
+    <a href="#" class="nav-item" data-section="configuracion">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Configuración
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-avatar">MS</div>
+    <div class="user-info">
+      <span class="user-name">Mi Alojamiento</span>
+      <span class="user-plan">Plan Profesional</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <h1 class="section-title" id="sectionTitle">Dashboard</h1>
+    <div class="topbar-actions">
+      <button class="btn-primary" id="btnNuevaReserva">+ Nueva Reserva</button>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section class="section active" id="sec-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Reservas este mes</span>
+        <span class="stat-value" id="statReservasMes">0</span>
+        <span class="stat-delta positive">+12% vs mes anterior</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ingresos del mes</span>
+        <span class="stat-value" id="statIngresos">$0</span>
+        <span class="stat-delta positive">+8% vs mes anterior</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ocupación promedio</span>
+        <span class="stat-value" id="statOcupacion">0%</span>
+        <span class="stat-delta positive">+5% vs mes anterior</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Por cobrar</span>
+        <span class="stat-value" id="statPorCobrar">$0</span>
+        <span class="stat-delta neutral">pendientes</span>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>Próximas llegadas</h2>
+          <span class="badge badge-info" id="badgeProximas">0</span>
+        </div>
+        <div class="arrivals-list" id="arrivals-list">
+          <div class="empty-state">No hay llegadas próximas</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Estado de canales</h2>
+        </div>
+        <div class="channels-status">
+          <div class="channel-item">
+            <div class="channel-info">
+              <span class="channel-dot" style="background:#FF5A5F"></span>
+              <span>Airbnb</span>
+            </div>
+            <span class="status-badge connected" id="airbnb-status">Conectado</span>
+          </div>
+          <div class="channel-item">
+            <div class="channel-info">
+              <span class="channel-dot" style="background:#003580"></span>
+              <span>Booking.com</span>
+            </div>
+            <span class="status-badge connected" id="booking-status">Conectado</span>
+          </div>
+          <div class="channel-item">
+            <div class="channel-info">
+              <span class="channel-dot" style="background:#34a853"></span>
+              <span>Alquiler Argentina</span>
+            </div>
+            <span class="status-badge disconnected" id="alquiler-status">Desconectado</span>
+          </div>
+          <div class="channel-item">
+            <div class="channel-info">
+              <span class="channel-dot" style="background:#ff6600"></span>
+              <span>MercadoPago</span>
+            </div>
+            <span class="status-badge connected" id="mp-status">Conectado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ocupación semanal visual -->
+    <div class="card mt-1">
+      <div class="card-header">
+        <h2>Ocupación — próximos 14 días</h2>
+      </div>
+      <div class="occupancy-calendar" id="occupancyCalendar"></div>
+    </div>
+  </section>
+
+  <!-- RESERVAS -->
+  <section class="section" id="sec-reservas">
+    <div class="filters-bar">
+      <input type="text" class="search-input" placeholder="Buscar por huésped, habitación..." id="searchReservas">
+      <select class="filter-select" id="filterEstado">
+        <option value="">Todos los estados</option>
+        <option value="confirmada">Confirmada</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="cancelada">Cancelada</option>
+        <option value="completada">Completada</option>
+      </select>
+      <select class="filter-select" id="filterCanal">
+        <option value="">Todos los canales</option>
+        <option value="airbnb">Airbnb</option>
+        <option value="booking">Booking.com</option>
+        <option value="directo">Directo</option>
+        <option value="alquiler">Alquiler Argentina</option>
+      </select>
+    </div>
+
+    <div class="reservas-table-wrap">
+      <table class="reservas-table">
+        <thead>
+          <tr>
+            <th>Huésped</th>
+            <th>Alojamiento</th>
+            <th>Entrada</th>
+            <th>Salida</th>
+            <th>Canal</th>
+            <th>Estado</th>
+            <th>Total</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="reservasTableBody">
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section class="section" id="sec-calendario">
+    <div class="calendar-controls">
+      <button class="btn-outline" id="prevMonth">← Anterior</button>
+      <h2 id="calendarTitle">Mes Año</h2>
+      <button class="btn-outline" id="nextMonth">Siguiente →</button>
+    </div>
+    <div class="big-calendar" id="bigCalendar"></div>
+  </section>
+
+  <!-- ALOJAMIENTOS -->
+  <section class="section" id="sec-habitaciones">
+    <div class="section-actions">
+      <button class="btn-primary" id="btnNuevoAlojamiento">+ Agregar alojamiento</button>
+    </div>
+    <div class="habitaciones-grid" id="habitacionesGrid"></div>
+  </section>
+
+  <!-- CANALES -->
+  <section class="section" id="sec-canales">
+    <div class="channels-grid">
+      <div class="channel-card">
+        <div class="channel-logo airbnb-logo">Airbnb</div>
+        <h3>Airbnb</h3>
+        <p>Sincronización automática de reservas y disponibilidad.</p>
+        <div class="channel-field">
+          <label>iCal URL o API Key</label>
+          <input type="text" placeholder="https://airbnb.com/calendar/ical/..." id="airbnb-key">
+        </div>
+        <button class="btn-primary channel-btn" onclick="toggleChannel('airbnb')">Conectar</button>
+      </div>
+      <div class="channel-card">
+        <div class="channel-logo booking-logo">Booking</div>
+        <h3>Booking.com</h3>
+        <p>Importación de reservas y bloqueo de fechas automático.</p>
+        <div class="channel-field">
+          <label>Property ID</label>
+          <input type="text" placeholder="12345678" id="booking-key">
+        </div>
+        <button class="btn-primary channel-btn" onclick="toggleChannel('booking')">Conectar</button>
+      </div>
+      <div class="channel-card">
+        <div class="channel-logo alquiler-logo">Alquiler AR</div>
+        <h3>Alquiler Argentina</h3>
+        <p>Integración con el principal portal de alquileres temporarios.</p>
+        <div class="channel-field">
+          <label>iCal / Sync URL</label>
+          <input type="text" placeholder="URL de sincronización..." id="alquiler-key">
+        </div>
+        <button class="btn-primary channel-btn" onclick="toggleChannel('alquiler')">Conectar</button>
+      </div>
+      <div class="channel-card">
+        <div class="channel-logo vrbo-logo">VRBO</div>
+        <h3>VRBO / Homeaway</h3>
+        <p>Sincronización de calendario y reservas internacionales.</p>
+        <div class="channel-field">
+          <label>iCal URL</label>
+          <input type="text" placeholder="https://vrbo.com/..." id="vrbo-key">
+        </div>
+        <button class="btn-primary channel-btn" onclick="toggleChannel('vrbo')">Conectar</button>
+      </div>
+      <div class="channel-card">
+        <div class="channel-logo mp-logo">MercadoPago</div>
+        <h3>MercadoPago</h3>
+        <p>Cobros online, reportes y gestión de pagos en pesos.</p>
+        <div class="channel-field">
+          <label>Access Token</label>
+          <input type="text" placeholder="APP_USR-..." id="mp-key">
+        </div>
+        <button class="btn-primary channel-btn" onclick="toggleChannel('mp')">Conectar</button>
+      </div>
+      <div class="channel-card">
+        <div class="channel-logo meta-logo">Meta Ads</div>
+        <h3>Meta / Facebook Pixel</h3>
+        <p>Pixel de conversiones para campañas publicitarias.</p>
+        <div class="channel-field">
+          <label>Pixel ID</label>
+          <input type="text" placeholder="1234567890" id="meta-key">
+        </div>
+        <button class="btn-primary channel-btn" onclick="toggleChannel('meta')">Activar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAJA -->
+  <section class="section" id="sec-caja">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total cobrado</span>
+        <span class="stat-value" id="cajaCobrado">$0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Por cobrar</span>
+        <span class="stat-value" id="cajaPorCobrar">$0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Comisiones canales</span>
+        <span class="stat-value" id="cajaComisiones">$0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ingreso neto</span>
+        <span class="stat-value" id="cajaNeto">$0</span>
+      </div>
+    </div>
+    <div class="card mt-1">
+      <div class="card-header">
+        <h2>Movimientos</h2>
+        <button class="btn-outline" id="exportarCaja">Exportar CSV</button>
+      </div>
+      <table class="reservas-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Huésped</th>
+            <th>Concepto</th>
+            <th>Canal</th>
+            <th>Monto</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="cajaTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section class="section" id="sec-configuracion">
+    <div class="config-grid">
+      <div class="card">
+        <h2 class="card-title">Mi propiedad</h2>
+        <div class="form-group">
+          <label>Nombre del alojamiento</label>
+          <input type="text" id="cfg-nombre" placeholder="Las Casitas del Sur">
+        </div>
+        <div class="form-group">
+          <label>Dirección</label>
+          <input type="text" id="cfg-dir" placeholder="Calle y número, ciudad">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp de contacto</label>
+          <input type="text" id="cfg-wa" placeholder="+54 9 11 1234-5678">
+        </div>
+        <div class="form-group">
+          <label>Email de notificaciones</label>
+          <input type="email" id="cfg-email" placeholder="reservas@mialojamiento.com">
+        </div>
+        <button class="btn-primary" onclick="guardarConfig()">Guardar cambios</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Tarifas y políticas</h2>
+        <div class="form-group">
+          <label>Precio base por noche ($)</label>
+          <input type="number" id="cfg-precio" placeholder="15000">
+        </div>
+        <div class="form-group">
+          <label>Depósito / Seña (%)</label>
+          <input type="number" id="cfg-deposito" placeholder="30">
+        </div>
+        <div class="form-group">
+          <label>Check-in</label>
+          <input type="time" id="cfg-checkin" value="15:00">
+        </div>
+        <div class="form-group">
+          <label>Check-out</label>
+          <input type="time" id="cfg-checkout" value="11:00">
+        </div>
+        <div class="form-group">
+          <label>Mínimo de noches</label>
+          <input type="number" id="cfg-min-noches" placeholder="2">
+        </div>
+        <button class="btn-primary" onclick="guardarConfig()">Guardar tarifas</button>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Notificaciones</h2>
+        <div class="toggle-item">
+          <span>Nueva reserva por email</span>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <span>Nueva reserva por WhatsApp</span>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <span>Recordatorio 24hs antes de entrada</span>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <span>Alertas de doble reserva</span>
+          <label class="toggle"><input type="checkbox" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-item">
+          <span>Reporte mensual automático</span>
+          <label class="toggle"><input type="checkbox"><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+  <!-- HUÉSPEDES / CRM -->
+  <section class="section" id="sec-huespedes">
+    <div class="filters-bar">
+      <input type="text" class="search-input" placeholder="Buscar huésped por nombre, email..." id="searchHuespedes">
+    </div>
+    <div class="reservas-table-wrap">
+      <table class="reservas-table">
+        <thead>
+          <tr>
+            <th>Huésped</th>
+            <th>Contacto</th>
+            <th>Reservas</th>
+            <th>Última estadía</th>
+            <th>Total gastado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="huespedesTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TARIFAS & TEMPORADAS -->
+  <section class="section" id="sec-tarifas">
+    <div class="section-actions">
+      <button class="btn-primary" onclick="openModal('modalTemporada')">+ Nueva temporada</button>
+    </div>
+    <div id="temporadasList" class="temporadas-list"></div>
+
+    <div class="card mt-1">
+      <div class="card-header"><h2>Tarifas por alojamiento</h2></div>
+      <div id="tarifasAlojList"></div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS EXTRAS -->
+  <section class="section" id="sec-servicios">
+    <div class="section-actions">
+      <button class="btn-primary" onclick="openModal('modalServicio')">+ Agregar servicio</button>
+    </div>
+    <div class="servicios-grid" id="serviciosGrid"></div>
+  </section>
+
+  <!-- COMUNICACIONES -->
+  <section class="section" id="sec-comunicaciones">
+    <div class="comm-intro">
+      <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px">Configurá mensajes automáticos que se envían a los huéspedes en cada etapa de la reserva. Variables disponibles: <code>{nombre}</code>, <code>{alojamiento}</code>, <code>{entrada}</code>, <code>{salida}</code>, <code>{total}</code>, <code>{senia}</code>, <code>{checkin_hora}</code>, <code>{checkout_hora}</code>.</p>
+    </div>
+    <div class="comunicaciones-list" id="comunicacionesList"></div>
+  </section>
+
+  <!-- REPORTES -->
+  <section class="section" id="sec-reportes">
+    <div class="reportes-controls">
+      <select class="filter-select" id="reporteAnio">
+        <option value="2025">2025</option>
+        <option value="2026" selected>2026</option>
+      </select>
+      <select class="filter-select" id="reporteAloj">
+        <option value="">Todos los alojamientos</option>
+      </select>
+      <button class="btn-outline" onclick="renderReportes()">Actualizar</button>
+    </div>
+
+    <div class="stats-grid" style="margin-top:20px">
+      <div class="stat-card"><span class="stat-label">Ocupación anual</span><span class="stat-value" id="repOcupacion">—</span></div>
+      <div class="stat-card"><span class="stat-label">Ingresos totales</span><span class="stat-value" id="repIngresos">—</span></div>
+      <div class="stat-card"><span class="stat-label">Reservas totales</span><span class="stat-value" id="repReservas">—</span></div>
+      <div class="stat-card"><span class="stat-label">Estancia promedio</span><span class="stat-value" id="repEstancia">—</span></div>
+    </div>
+
+    <div class="dashboard-grid" style="margin-top:20px">
+      <div class="card">
+        <div class="card-header"><h2>Ingresos por mes</h2></div>
+        <div class="bar-chart" id="barChartIngresos"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Reservas por canal</h2></div>
+        <div class="donut-wrap" id="donutCanales"></div>
+      </div>
+    </div>
+
+    <div class="card mt-1">
+      <div class="card-header"><h2>Ocupación mensual</h2></div>
+      <div class="heatmap-wrap" id="heatmapOcupacion"></div>
+    </div>
+  </section>
+
+  <!-- MOTOR DE RESERVAS PÚBLICO -->
+  <section class="section" id="sec-motorReservas">
+    <div class="motor-layout">
+      <div class="card" style="flex:1">
+        <div class="card-header">
+          <h2>Tu motor de reservas público</h2>
+          <button class="btn-outline" id="btnVerMotor" onclick="previewMotor()">👁 Vista previa</button>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px">Este es el formulario que ven tus huéspedes para reservar directamente desde tu web.</p>
+        <div class="form-group">
+          <label>Texto de bienvenida</label>
+          <textarea id="motor-bienvenida" rows="3" placeholder="¡Bienvenidos! Reservá tu estadía directamente aquí..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Color principal del widget</label>
+          <input type="color" id="motor-color" value="#8B6F47">
+        </div>
+        <div class="form-group">
+          <label>Política de cancelación</label>
+          <textarea id="motor-politica" rows="2" placeholder="Cancelación gratuita hasta 7 días antes..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>URL de tu web (para integrar el motor)</label>
+          <input type="text" id="motor-url" placeholder="https://mialojamiento.com">
+        </div>
+        <button class="btn-primary" onclick="guardarMotorConfig()">Guardar configuración</button>
+        <div class="embed-code-wrap">
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin:16px 0 6px">Código para insertar en tu web:</label>
+          <textarea class="embed-code" id="embedCode" readonly rows="4"></textarea>
+          <button class="btn-outline" style="margin-top:8px" onclick="copyEmbed()">Copiar código</button>
+        </div>
+      </div>
+
+      <!-- PREVIEW MOTOR -->
+      <div class="motor-preview" id="motorPreview">
+        <div class="motor-widget">
+          <h3 id="prev-bienvenida">¡Bienvenidos! Reservá tu estadía directamente aquí.</h3>
+          <div class="motor-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Llegada</label>
+                <input type="date" id="prev-entrada">
+              </div>
+              <div class="form-group">
+                <label>Salida</label>
+                <input type="date" id="prev-salida">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Huéspedes</label>
+                <select id="prev-huespedes">
+                  <option>1 persona</option>
+                  <option selected>2 personas</option>
+                  <option>3 personas</option>
+                  <option>4 personas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Alojamiento</label>
+                <select id="prev-alojamiento"></select>
+              </div>
+            </div>
+            <div id="prev-precio-wrap" class="prev-precio-wrap" style="display:none">
+              <div class="prev-precio-label">Precio estimado</div>
+              <div class="prev-precio-valor" id="prev-precio">$0</div>
+            </div>
+            <button class="btn-motor" id="btnMotorReservar" onclick="motorReservar()">Consultar disponibilidad</button>
+            <p id="motor-politica-text" style="font-size:11px;color:var(--text-muted);margin-top:12px;text-align:center">Cancelación gratuita hasta 7 días antes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- MODAL TEMPORADA -->
+<div class="modal-overlay" id="modalTemporada">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h2>Nueva Temporada</h2>
+      <button class="modal-close" onclick="closeModal('modalTemporada')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nombre de la temporada</label>
+        <input type="text" id="temp-nombre" placeholder="Ej: Temporada Alta Enero">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Desde</label>
+          <input type="date" id="temp-desde">
+        </div>
+        <div class="form-group">
+          <label>Hasta</label>
+          <input type="date" id="temp-hasta">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="temp-tipo">
+            <option value="alta">Alta temporada</option>
+            <option value="media">Media temporada</option>
+            <option value="baja">Baja temporada</option>
+            <option value="finde">Fin de semana especial</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ajuste de precio (%)</label>
+          <input type="number" id="temp-ajuste" placeholder="Ej: +30 o -10">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Mínimo de noches en esta temporada</label>
+        <input type="number" id="temp-min" placeholder="2">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalTemporada')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarTemporada()">Guardar temporada</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SERVICIO EXTRA -->
+<div class="modal-overlay" id="modalServicio">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <h2>Nuevo Servicio Extra</h2>
+      <button class="modal-close" onclick="closeModal('modalServicio')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nombre del servicio</label>
+        <input type="text" id="srv-nombre" placeholder="Ej: Desayuno continental">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Precio ($)</label>
+          <input type="number" id="srv-precio" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Por</label>
+          <select id="srv-por">
+            <option value="persona">Persona</option>
+            <option value="noche">Noche</option>
+            <option value="estadía">Estadía</option>
+            <option value="servicio">Servicio</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ícono</label>
+        <select id="srv-icono">
+          <option value="🍳">🍳 Desayuno</option>
+          <option value="🚗">🚗 Traslado</option>
+          <option value="🧹">🧹 Limpieza</option>
+          <option value="🛁">🛁 Spa / Jacuzzi</option>
+          <option value="🍷">🍷 Cena romántica</option>
+          <option value="🎂">🎂 Decoración especial</option>
+          <option value="🐾">🐾 Mascota permitida</option>
+          <option value="🅿️">🅿️ Estacionamiento</option>
+          <option value="⭐">⭐ Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <input type="text" id="srv-desc" placeholder="Descripción breve...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalServicio')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarServicio()">Agregar servicio</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL HUESPED DETALLE -->
+<div class="modal-overlay" id="modalHuesped">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h2 id="modalHuespedTitle">Historial de huésped</h2>
+      <button class="modal-close" onclick="closeModal('modalHuesped')">✕</button>
+    </div>
+    <div class="modal-body" id="modalHuespedBody"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalHuesped')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMUNICACION -->
+<div class="modal-overlay" id="modalComm">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h2 id="modalCommTitle">Editar mensaje</h2>
+      <button class="modal-close" onclick="closeModal('modalComm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Asunto / Título</label>
+        <input type="text" id="comm-asunto">
+      </div>
+      <div class="form-group">
+        <label>Mensaje</label>
+        <textarea id="comm-mensaje" rows="6"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Canal de envío</label>
+        <select id="comm-canal">
+          <option value="email">Email</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="ambos">Email + WhatsApp</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalComm')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarComm()">Guardar mensaje</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MOTOR RESULTADO -->
+<div class="modal-overlay" id="modalMotorResult">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <h2>Completar reserva</h2>
+      <button class="modal-close" onclick="closeModal('modalMotorResult')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="motorResultInfo" style="background:var(--sand);border-radius:8px;padding:14px;margin-bottom:16px;font-size:13px"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tu nombre *</label>
+          <input type="text" id="pub-nombre" placeholder="Juan Pérez">
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="pub-email" placeholder="juan@email.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>WhatsApp</label>
+        <input type="text" id="pub-tel" placeholder="+54 9 11...">
+      </div>
+      <div class="form-group">
+        <label>Comentarios o consultas</label>
+        <textarea id="pub-notas" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalMotorResult')">Cancelar</button>
+      <button class="btn-primary" onclick="confirmarReservaPublica()">Confirmar solicitud</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVA RESERVA -->
+<div class="modal-overlay" id="modalReserva">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalReservaTitle">Nueva Reserva</h2>
+      <button class="modal-close" onclick="closeModal('modalReserva')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre del huésped *</label>
+          <input type="text" id="r-huesped" placeholder="Juan Pérez">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="r-email" placeholder="juan@email.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Teléfono / WhatsApp</label>
+          <input type="text" id="r-tel" placeholder="+54 9 ...">
+        </div>
+        <div class="form-group">
+          <label>Canal de origen</label>
+          <select id="r-canal">
+            <option value="directo">Directo</option>
+            <option value="airbnb">Airbnb</option>
+            <option value="booking">Booking.com</option>
+            <option value="alquiler">Alquiler Argentina</option>
+            <option value="vrbo">VRBO</option>
+            <option value="instagram">Instagram/Facebook</option>
+            <option value="whatsapp">WhatsApp</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Alojamiento *</label>
+          <select id="r-alojamiento"></select>
+        </div>
+        <div class="form-group">
+          <label>Cantidad de huéspedes</label>
+          <input type="number" id="r-huespedes" value="2" min="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha de entrada *</label>
+          <input type="date" id="r-entrada">
+        </div>
+        <div class="form-group">
+          <label>Fecha de salida *</label>
+          <input type="date" id="r-salida">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Precio por noche ($)</label>
+          <input type="number" id="r-precio-noche" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Total calculado</label>
+          <input type="number" id="r-total" placeholder="0" readonly>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Seña recibida ($)</label>
+          <input type="number" id="r-senia" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <select id="r-estado">
+            <option value="confirmada">Confirmada</option>
+            <option value="pendiente">Pendiente (esperando seña)</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Servicios extras</label>
+        <div id="r-servicios-check" class="servicios-check-list"></div>
+      </div>
+      <div class="form-group">
+        <label>Notas internas</label>
+        <textarea id="r-notas" rows="3" placeholder="Observaciones, necesidades especiales..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalReserva')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarReserva()">Guardar reserva</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO ALOJAMIENTO -->
+<div class="modal-overlay" id="modalAlojamiento">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Nuevo Alojamiento</h2>
+      <button class="modal-close" onclick="closeModal('modalAlojamiento')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nombre del alojamiento *</label>
+        <input type="text" id="a-nombre" placeholder="Cabaña El Pinar">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="a-tipo">
+            <option value="cabaña">Cabaña</option>
+            <option value="departamento">Departamento</option>
+            <option value="casa">Casa</option>
+            <option value="habitacion">Habitación</option>
+            <option value="suite">Suite</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Capacidad máx. (personas)</label>
+          <input type="number" id="a-capacidad" value="4" min="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Precio base por noche ($)</label>
+          <input type="number" id="a-precio" placeholder="15000">
+        </div>
+        <div class="form-group">
+          <label>Color en calendario</label>
+          <input type="color" id="a-color" value="#6c5ce7">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <textarea id="a-desc" rows="3" placeholder="Descripción del alojamiento..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modalAlojamiento')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarAlojamiento()">Agregar alojamiento</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+const STATE = {
+  reservas: [],
+  alojamientos: [],
+  canales: { airbnb: true, booking: true, alquiler: false, vrbo: false, mp: true, meta: false },
+  config: {
+    nombre: 'Mi Alojamiento',
+    checkin: '15:00',
+    checkout: '11:00',
+    precioBase: 15000,
+    deposito: 30,
+    minNoches: 2
+  },
+  calendarDate: new Date(),
+  editingReservaId: null
+};
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  setupNavigation();
+  setupEventListeners();
+  renderDashboard();
+  renderReservas();
+  renderCalendar();
+  renderHabitaciones();
+  renderCaja();
+  updateChannelBtns();
+});
+
+function loadData() {
+  const saved = localStorage.getItem('reservasApp');
+  if (saved) {
+    const d = JSON.parse(saved);
+    STATE.reservas = d.reservas || [];
+    STATE.alojamientos = d.alojamientos || [];
+    STATE.canales = d.canales || STATE.canales;
+    STATE.config = d.config || STATE.config;
+  }
+  // Demo data if empty
+  if (STATE.alojamientos.length === 0) {
+    STATE.alojamientos = [
+      { id: uid(), nombre: 'Cabaña El Pinar', tipo: 'cabaña', capacidad: 4, precio: 18000, color: '#8B6F47', desc: 'Cabaña de montaña con vista al río' },
+      { id: uid(), nombre: 'Suite Jardín', tipo: 'suite', capacidad: 2, precio: 12000, color: '#2d7a4f', desc: 'Suite con jardín privado' },
+    ];
+  }
+  if (STATE.reservas.length === 0) {
+    const hoy = new Date();
+    const f = (d) => d.toISOString().split('T')[0];
+    const addDays = (date, n) => { const d = new Date(date); d.setDate(d.getDate()+n); return d; };
+    STATE.reservas = [
+      { id: uid(), huesped: 'María González', email: 'maria@gmail.com', tel: '+54 9 11 1111-2222', canal: 'airbnb', alojamiento: STATE.alojamientos[0].id, huespedes: 3, entrada: f(addDays(hoy,1)), salida: f(addDays(hoy,4)), precioNoche: 18000, total: 54000, senia: 16200, estado: 'confirmada', notas: 'Llegan tarde' },
+      { id: uid(), huesped: 'Carlos Pérez', email: 'carlos@gmail.com', tel: '+54 9 11 3333-4444', canal: 'booking', alojamiento: STATE.alojamientos[1].id, huespedes: 2, entrada: f(addDays(hoy,3)), salida: f(addDays(hoy,6)), precioNoche: 12000, total: 36000, senia: 0, estado: 'pendiente', notas: '' },
+      { id: uid(), huesped: 'Ana Rodríguez', email: 'ana@gmail.com', tel: '+54 9 11 5555-6666', canal: 'directo', alojamiento: STATE.alojamientos[0].id, huespedes: 2, entrada: f(addDays(hoy,-5)), salida: f(addDays(hoy,-2)), precioNoche: 18000, total: 54000, senia: 54000, estado: 'completada', notas: '' },
+    ];
+  }
+}
+
+function saveData() {
+  localStorage.setItem('reservasApp', JSON.stringify({
+    reservas: STATE.reservas,
+    alojamientos: STATE.alojamientos,
+    canales: STATE.canales,
+    config: STATE.config
+  }));
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ===== NAVIGATION =====
+function setupNavigation() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      const section = item.dataset.section;
+      navigate(section);
+      // Close sidebar on mobile
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.remove('open');
+      }
+    });
+  });
+}
+
+function navigate(section) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.section === section));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === `sec-${section}`));
+  const titles = { dashboard: 'Dashboard', reservas: 'Reservas', calendario: 'Calendario', habitaciones: 'Alojamientos', canales: 'Canales & Integraciones', caja: 'Caja & Reportes', configuracion: 'Configuración' };
+  document.getElementById('sectionTitle').textContent = titles[section] || section;
+
+  if (section === 'calendario') renderCalendar();
+  if (section === 'caja') renderCaja();
+  if (section === 'habitaciones') renderHabitaciones();
+}
+
+// ===== EVENT LISTENERS =====
+function setupEventListeners() {
+  document.getElementById('btnNuevaReserva').addEventListener('click', () => openReservaModal());
+  document.getElementById('btnNuevoAlojamiento').addEventListener('click', () => openModal('modalAlojamiento'));
+  document.getElementById('menuToggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('prevMonth').addEventListener('click', () => { STATE.calendarDate.setMonth(STATE.calendarDate.getMonth()-1); renderCalendar(); });
+  document.getElementById('nextMonth').addEventListener('click', () => { STATE.calendarDate.setMonth(STATE.calendarDate.getMonth()+1); renderCalendar(); });
+  document.getElementById('searchReservas').addEventListener('input', renderReservas);
+  document.getElementById('filterEstado').addEventListener('change', renderReservas);
+  document.getElementById('filterCanal').addEventListener('change', renderReservas);
+  document.getElementById('exportarCaja').addEventListener('click', exportCSV);
+
+  // Calculate total on date/price change
+  ['r-entrada', 'r-salida', 'r-precio-noche'].forEach(id => {
+    document.getElementById(id).addEventListener('change', calcTotal);
+  });
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
+  });
+}
+
+function calcTotal() {
+  const entrada = document.getElementById('r-entrada').value;
+  const salida = document.getElementById('r-salida').value;
+  const precio = parseFloat(document.getElementById('r-precio-noche').value) || 0;
+  if (entrada && salida) {
+    const noches = Math.max(0, (new Date(salida) - new Date(entrada)) / 86400000);
+    document.getElementById('r-total').value = noches * precio;
+  }
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const hoy = new Date();
+  const primerMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  const ultimoMes = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0);
+  const f = d => d.toISOString().split('T')[0];
+
+  const delMes = STATE.reservas.filter(r => r.entrada >= f(primerMes) && r.entrada <= f(ultimoMes) && r.estado !== 'cancelada');
+  const ingresos = delMes.reduce((s, r) => s + (r.total || 0), 0);
+  const cobrado = STATE.reservas.filter(r => r.estado !== 'cancelada').reduce((s, r) => s + (r.senia || 0), 0);
+  const totalPorCobrar = STATE.reservas.filter(r => r.estado !== 'cancelada' && r.estado !== 'completada').reduce((s, r) => s + Math.max(0, (r.total||0) - (r.senia||0)), 0);
+
+  document.getElementById('statReservasMes').textContent = delMes.length;
+  document.getElementById('statIngresos').textContent = '$' + ingresos.toLocaleString('es-AR');
+  document.getElementById('statPorCobrar').textContent = '$' + totalPorCobrar.toLocaleString('es-AR');
+
+  // Occupation
+  const totalDias = 30;
+  const diasOcupados = new Set();
+  STATE.reservas.filter(r => r.estado !== 'cancelada').forEach(r => {
+    let d = new Date(r.entrada);
+    const fin = new Date(r.salida);
+    while (d < fin) {
+      diasOcupados.add(d.toISOString().split('T')[0]);
+      d.setDate(d.getDate()+1);
+    }
+  });
+  const ocupacion = Math.round((diasOcupados.size / totalDias) * 100);
+  document.getElementById('statOcupacion').textContent = Math.min(100, ocupacion) + '%';
+
+  // Arrivals
+  const addDays = (date, n) => { const d = new Date(date); d.setDate(d.getDate()+n); return d; };
+  const proximas = STATE.reservas.filter(r => {
+    const entrada = new Date(r.entrada);
+    return entrada >= hoy && entrada <= addDays(hoy, 7) && r.estado !== 'cancelada';
+  }).sort((a, b) => a.entrada.localeCompare(b.entrada));
+
+  document.getElementById('badgeProximas').textContent = proximas.length;
+  const arrivalsList = document.getElementById('arrivals-list');
+  if (proximas.length === 0) {
+    arrivalsList.innerHTML = '<div class="empty-state">No hay llegadas en los próximos 7 días</div>';
+  } else {
+    arrivalsList.innerHTML = proximas.map(r => {
+      const initials = r.huesped.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+      const aloj = STATE.alojamientos.find(a => a.id === r.alojamiento);
+      const entrada = new Date(r.entrada + 'T00:00:00');
+      const options = { weekday: 'short', day: 'numeric', month: 'short' };
+      return `<div class="arrival-item">
+        <div class="arrival-avatar">${initials}</div>
+        <div class="arrival-info">
+          <div class="arrival-name">${r.huesped}</div>
+          <div class="arrival-detail">${aloj ? aloj.nombre : ''} · ${r.huespedes} huésp.</div>
+        </div>
+        <div class="arrival-date">${entrada.toLocaleDateString('es-AR', options)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Occupancy mini calendar
+  renderOccupancyCalendar();
+}
+
+function renderOccupancyCalendar() {
+  const hoy = new Date();
+  const cal = document.getElementById('occupancyCalendar');
+  let html = '';
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    const reservasDelDia = STATE.reservas.filter(r => r.entrada <= ds && r.salida > ds && r.estado !== 'cancelada');
+    const pct = Math.min(100, Math.round((reservasDelDia.length / Math.max(1, STATE.alojamientos.length)) * 100));
+    const dia = d.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' });
+    html += `<div class="occ-day">
+      <div class="occ-date">${dia}</div>
+      <div class="occ-bar"><div class="occ-fill" style="height:${pct}%"></div></div>
+      <div class="occ-room-label">${pct}%</div>
+    </div>`;
+  }
+  cal.innerHTML = html;
+}
+
+// ===== RESERVAS =====
+function renderReservas() {
+  const q = document.getElementById('searchReservas').value.toLowerCase();
+  const estado = document.getElementById('filterEstado').value;
+  const canal = document.getElementById('filterCanal').value;
+
+  let list = STATE.reservas.filter(r => {
+    const matchQ = !q || r.huesped.toLowerCase().includes(q) || (getAlojNombre(r.alojamiento)||'').toLowerCase().includes(q);
+    const matchE = !estado || r.estado === estado;
+    const matchC = !canal || r.canal === canal;
+    return matchQ && matchE && matchC;
+  }).sort((a, b) => b.entrada.localeCompare(a.entrada));
+
+  const tbody = document.getElementById('reservasTableBody');
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">No hay reservas para mostrar</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(r => {
+    const initials = r.huesped.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    const entrada = fmtDate(r.entrada);
+    const salida = fmtDate(r.salida);
+    return `<tr>
+      <td><div class="huesped-cell"><div class="huesped-avatar">${initials}</div><div><div>${r.huesped}</div><div style="font-size:11px;color:var(--text-muted)">${r.email||''}</div></div></div></td>
+      <td>${getAlojNombre(r.alojamiento)}</td>
+      <td>${entrada}</td>
+      <td>${salida}</td>
+      <td><span class="canal-badge canal-${r.canal}">${canalLabel(r.canal)}</span></td>
+      <td><span class="estado-badge estado-${r.estado}">${estadoLabel(r.estado)}</span></td>
+      <td><strong>$${(r.total||0).toLocaleString('es-AR')}</strong><div style="font-size:11px;color:var(--text-muted)">Seña: $${(r.senia||0).toLocaleString('es-AR')}</div></td>
+      <td><div class="table-actions">
+        <button class="btn-icon" title="Editar" onclick="editReserva('${r.id}')">✏️</button>
+        <button class="btn-icon" title="WhatsApp" onclick="openWA('${r.tel||''}')">💬</button>
+        <button class="btn-icon danger" title="Eliminar" onclick="deleteReserva('${r.id}')">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function getAlojNombre(id) {
+  const a = STATE.alojamientos.find(a => a.id === id);
+  return a ? a.nombre : '—';
+}
+
+function canalLabel(c) {
+  const map = { airbnb: 'Airbnb', booking: 'Booking', directo: 'Directo', alquiler: 'Alq. AR', vrbo: 'VRBO', instagram: 'Instagram', whatsapp: 'WhatsApp' };
+  return map[c] || c;
+}
+
+function estadoLabel(e) {
+  const map = { confirmada: 'Confirmada', pendiente: 'Pendiente', cancelada: 'Cancelada', completada: 'Completada' };
+  return map[e] || e;
+}
+
+function fmtDate(ds) {
+  if (!ds) return '—';
+  const d = new Date(ds + 'T00:00:00');
+  return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: '2-digit' });
+}
+
+// ===== MODAL RESERVA =====
+function openReservaModal(reserva = null) {
+  STATE.editingReservaId = reserva ? reserva.id : null;
+  document.getElementById('modalReservaTitle').textContent = reserva ? 'Editar Reserva' : 'Nueva Reserva';
+
+  // Populate alojamiento select
+  const sel = document.getElementById('r-alojamiento');
+  sel.innerHTML = STATE.alojamientos.map(a => `<option value="${a.id}">${a.nombre}</option>`).join('');
+
+  if (reserva) {
+    document.getElementById('r-huesped').value = reserva.huesped || '';
+    document.getElementById('r-email').value = reserva.email || '';
+    document.getElementById('r-tel').value = reserva.tel || '';
+    document.getElementById('r-canal').value = reserva.canal || 'directo';
+    document.getElementById('r-alojamiento').value = reserva.alojamiento || '';
+    document.getElementById('r-huespedes').value = reserva.huespedes || 2;
+    document.getElementById('r-entrada').value = reserva.entrada || '';
+    document.getElementById('r-salida').value = reserva.salida || '';
+    document.getElementById('r-precio-noche').value = reserva.precioNoche || '';
+    document.getElementById('r-total').value = reserva.total || '';
+    document.getElementById('r-senia').value = reserva.senia || '';
+    document.getElementById('r-estado').value = reserva.estado || 'confirmada';
+    document.getElementById('r-notas').value = reserva.notas || '';
+  } else {
+    document.getElementById('r-huesped').value = '';
+    document.getElementById('r-email').value = '';
+    document.getElementById('r-tel').value = '';
+    document.getElementById('r-canal').value = 'directo';
+    document.getElementById('r-huespedes').value = 2;
+    document.getElementById('r-entrada').value = '';
+    document.getElementById('r-salida').value = '';
+    document.getElementById('r-precio-noche').value = STATE.alojamientos[0]?.precio || '';
+    document.getElementById('r-total').value = '';
+    document.getElementById('r-senia').value = '';
+    document.getElementById('r-estado').value = 'confirmada';
+    document.getElementById('r-notas').value = '';
+  }
+  openModal('modalReserva');
+}
+
+function guardarReserva() {
+  const huesped = document.getElementById('r-huesped').value.trim();
+  const entrada = document.getElementById('r-entrada').value;
+  const salida = document.getElementById('r-salida').value;
+  const alojamiento = document.getElementById('r-alojamiento').value;
+
+  if (!huesped || !entrada || !salida || !alojamiento) {
+    showToast('Completá los campos obligatorios (*)', 'error');
+    return;
+  }
+  if (entrada >= salida) {
+    showToast('La salida debe ser posterior a la entrada', 'error');
+    return;
+  }
+
+  // Check double booking
+  const id = STATE.editingReservaId;
+  const conflicto = STATE.reservas.find(r =>
+    r.id !== id &&
+    r.alojamiento === alojamiento &&
+    r.estado !== 'cancelada' &&
+    r.entrada < salida && r.salida > entrada
+  );
+  if (conflicto) {
+    showToast('⚠️ Conflicto: ya hay una reserva en esas fechas para ese alojamiento', 'error');
+    return;
+  }
+
+  const reserva = {
+    id: id || uid(),
+    huesped,
+    email: document.getElementById('r-email').value,
+    tel: document.getElementById('r-tel').value,
+    canal: document.getElementById('r-canal').value,
+    alojamiento,
+    huespedes: parseInt(document.getElementById('r-huespedes').value) || 1,
+    entrada,
+    salida,
+    precioNoche: parseFloat(document.getElementById('r-precio-noche').value) || 0,
+    total: parseFloat(document.getElementById('r-total').value) || 0,
+    senia: parseFloat(document.getElementById('r-senia').value) || 0,
+    estado: document.getElementById('r-estado').value,
+    notas: document.getElementById('r-notas').value,
+    creadoEn: new Date().toISOString()
+  };
+
+  if (id) {
+    const idx = STATE.reservas.findIndex(r => r.id === id);
+    STATE.reservas[idx] = reserva;
+    showToast('Reserva actualizada', 'success');
+  } else {
+    STATE.reservas.push(reserva);
+    showToast('Reserva guardada ✓', 'success');
+  }
+
+  saveData();
+  closeModal('modalReserva');
+  renderReservas();
+  renderDashboard();
+}
+
+function editReserva(id) {
+  const r = STATE.reservas.find(r => r.id === id);
+  if (r) openReservaModal(r);
+}
+
+function deleteReserva(id) {
+  if (!confirm('¿Eliminar esta reserva?')) return;
+  STATE.reservas = STATE.reservas.filter(r => r.id !== id);
+  saveData();
+  renderReservas();
+  renderDashboard();
+  showToast('Reserva eliminada', 'success');
+}
+
+function openWA(tel) {
+  if (!tel) { showToast('Sin número de teléfono', 'error'); return; }
+  const num = tel.replace(/\D/g, '');
+  window.open(`https://wa.me/${num}`, '_blank');
+}
+
+// ===== CALENDAR =====
+function renderCalendar() {
+  const d = STATE.calendarDate;
+  const year = d.getFullYear();
+  const month = d.getMonth();
+
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('calendarTitle').textContent = `${meses[month]} ${year}`;
+
+  const primerDia = new Date(year, month, 1);
+  const ultimoDia = new Date(year, month+1, 0);
+  let startDay = primerDia.getDay(); // 0=Dom
+  // Adjust to Monday start
+  startDay = startDay === 0 ? 6 : startDay - 1;
+
+  const diasSemana = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  let html = `<div class="cal-header">${diasSemana.map(d => `<div class="cal-day-name">${d}</div>`).join('')}</div><div class="cal-grid">`;
+
+  const hoy = new Date().toISOString().split('T')[0];
+
+  // Prev month days
+  for (let i = 0; i < startDay; i++) {
+    const d = new Date(year, month, -startDay+i+1);
+    html += `<div class="cal-cell other-month"><div class="cal-date">${d.getDate()}</div></div>`;
+  }
+
+  // Current month days
+  for (let day = 1; day <= ultimoDia.getDate(); day++) {
+    const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isHoy = ds === hoy;
+    const reservasDelDia = STATE.reservas.filter(r => r.entrada <= ds && r.salida > ds && r.estado !== 'cancelada');
+    const events = reservasDelDia.map(r => {
+      const aloj = STATE.alojamientos.find(a => a.id === r.alojamiento);
+      const color = aloj ? aloj.color : '#8B6F47';
+      return `<div class="cal-event" style="background:${color}" title="${r.huesped}">${r.huesped.split(' ')[0]}</div>`;
+    }).join('');
+    html += `<div class="cal-cell${isHoy ? ' today' : ''}" onclick="openDayModal('${ds}')">
+      <div class="cal-date">${day}</div>
+      ${events}
+    </div>`;
+  }
+
+  // Fill remaining
+  const totalCells = Math.ceil((startDay + ultimoDia.getDate()) / 7) * 7;
+  const remaining = totalCells - startDay - ultimoDia.getDate();
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="cal-cell other-month"><div class="cal-date">${i}</div></div>`;
+  }
+
+  html += '</div>';
+  document.getElementById('bigCalendar').innerHTML = html;
+}
+
+function openDayModal(ds) {
+  const reservasDelDia = STATE.reservas.filter(r => r.entrada <= ds && r.salida > ds && r.estado !== 'cancelada');
+  if (reservasDelDia.length === 0) {
+    // Pre-fill date in new reservation modal
+    openReservaModal();
+    document.getElementById('r-entrada').value = ds;
+  } else {
+    editReserva(reservasDelDia[0].id);
+  }
+}
+
+// ===== HABITACIONES =====
+function renderHabitaciones() {
+  const grid = document.getElementById('habitacionesGrid');
+  if (STATE.alojamientos.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No hay alojamientos. Agregá uno para comenzar.</div>';
+    return;
+  }
+  grid.innerHTML = STATE.alojamientos.map(a => {
+    const hoy = new Date().toISOString().split('T')[0];
+    const reservasActivas = STATE.reservas.filter(r => r.alojamiento === a.id && r.estado !== 'cancelada' && r.entrada <= hoy && r.salida > hoy);
+    const totalReservas = STATE.reservas.filter(r => r.alojamiento === a.id && r.estado !== 'cancelada').length;
+    const ocupado = reservasActivas.length > 0;
+    return `<div class="habitacion-card">
+      <div class="habitacion-color-bar" style="background:${a.color}"></div>
+      <div class="habitacion-body">
+        <div class="habitacion-name">${a.nombre}</div>
+        <div class="habitacion-tipo">${a.tipo} · ${a.capacidad} personas</div>
+        <div class="habitacion-stats">
+          <div class="hab-stat">
+            <span class="hab-stat-label">Precio/noche</span>
+            <span class="hab-stat-value">$${(a.precio||0).toLocaleString('es-AR')}</span>
+          </div>
+          <div class="hab-stat">
+            <span class="hab-stat-label">Reservas</span>
+            <span class="hab-stat-value">${totalReservas}</span>
+          </div>
+          <div class="hab-stat">
+            <span class="hab-stat-label">Estado</span>
+            <span class="hab-stat-value" style="font-size:13px;color:${ocupado ? '#c0392b' : '#2d7a4f'}">${ocupado ? 'Ocupado' : 'Libre'}</span>
+          </div>
+        </div>
+        <div class="habitacion-actions">
+          <button class="btn-outline" style="flex:1" onclick="reservarAlojamiento('${a.id}')">+ Reservar</button>
+          <button class="btn-icon danger" onclick="deleteAlojamiento('${a.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function guardarAlojamiento() {
+  const nombre = document.getElementById('a-nombre').value.trim();
+  if (!nombre) { showToast('El nombre es obligatorio', 'error'); return; }
+  const aloj = {
+    id: uid(),
+    nombre,
+    tipo: document.getElementById('a-tipo').value,
+    capacidad: parseInt(document.getElementById('a-capacidad').value) || 2,
+    precio: parseFloat(document.getElementById('a-precio').value) || 0,
+    color: document.getElementById('a-color').value,
+    desc: document.getElementById('a-desc').value
+  };
+  STATE.alojamientos.push(aloj);
+  saveData();
+  closeModal('modalAlojamiento');
+  renderHabitaciones();
+  showToast('Alojamiento agregado ✓', 'success');
+}
+
+function deleteAlojamiento(id) {
+  if (!confirm('¿Eliminar este alojamiento?')) return;
+  STATE.alojamientos = STATE.alojamientos.filter(a => a.id !== id);
+  saveData();
+  renderHabitaciones();
+  showToast('Alojamiento eliminado');
+}
+
+function reservarAlojamiento(id) {
+  openReservaModal();
+  setTimeout(() => { document.getElementById('r-alojamiento').value = id; }, 50);
+  navigate('reservas');
+}
+
+// ===== CANALES =====
+function toggleChannel(canal) {
+  STATE.canales[canal] = !STATE.canales[canal];
+  saveData();
+  updateChannelBtns();
+  updateDashboardChannels();
+  showToast(STATE.canales[canal] ? `${canal} conectado ✓` : `${canal} desconectado`, STATE.canales[canal] ? 'success' : '');
+}
+
+function updateChannelBtns() {
+  const btns = document.querySelectorAll('.channel-btn');
+  const channels = ['airbnb', 'booking', 'alquiler', 'vrbo', 'mp', 'meta'];
+  btns.forEach((btn, i) => {
+    const c = channels[i];
+    if (c) {
+      btn.textContent = STATE.canales[c] ? 'Desconectar' : 'Conectar';
+      btn.style.background = STATE.canales[c] ? '#2d7a4f' : '';
+    }
+  });
+}
+
+function updateDashboardChannels() {
+  const map = { airbnb: 'airbnb', booking: 'booking', alquiler: 'alquiler', mp: 'mp' };
+  Object.entries(map).forEach(([c, id]) => {
+    const el = document.getElementById(`${id}-status`);
+    if (el) {
+      el.textContent = STATE.canales[c] ? 'Conectado' : 'Desconectado';
+      el.className = `status-badge ${STATE.canales[c] ? 'connected' : 'disconnected'}`;
+    }
+  });
+}
+
+// ===== CAJA =====
+function renderCaja() {
+  const pagadas = STATE.reservas.filter(r => r.estado !== 'cancelada');
+  const cobrado = pagadas.reduce((s, r) => s + (r.senia || 0), 0);
+  const total = pagadas.reduce((s, r) => s + (r.total || 0), 0);
+  const porCobrar = pagadas.filter(r => r.estado !== 'completada').reduce((s, r) => s + Math.max(0, (r.total||0)-(r.senia||0)), 0);
+  const comision = Math.round(pagadas.filter(r => ['airbnb','booking'].includes(r.canal)).reduce((s, r) => s + (r.total||0)*0.15, 0));
+
+  document.getElementById('cajaCobrado').textContent = '$' + cobrado.toLocaleString('es-AR');
+  document.getElementById('cajaPorCobrar').textContent = '$' + porCobrar.toLocaleString('es-AR');
+  document.getElementById('cajaComisiones').textContent = '$' + comision.toLocaleString('es-AR');
+  document.getElementById('cajaNeto').textContent = '$' + (cobrado - comision).toLocaleString('es-AR');
+
+  const tbody = document.getElementById('cajaTableBody');
+  if (pagadas.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">Sin movimientos</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = pagadas.sort((a,b) => b.entrada.localeCompare(a.entrada)).map(r => {
+    const resto = Math.max(0, (r.total||0)-(r.senia||0));
+    return `<tr>
+      <td>${fmtDate(r.entrada)}</td>
+      <td>${r.huesped}</td>
+      <td>${getAlojNombre(r.alojamiento)}</td>
+      <td><span class="canal-badge canal-${r.canal}">${canalLabel(r.canal)}</span></td>
+      <td><div>Total: <strong>$${(r.total||0).toLocaleString('es-AR')}</strong></div><div style="font-size:11px;color:var(--text-muted)">Seña: $${(r.senia||0).toLocaleString('es-AR')} · Resto: $${resto.toLocaleString('es-AR')}</div></td>
+      <td><span class="estado-badge estado-${r.estado}">${estadoLabel(r.estado)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function exportCSV() {
+  const rows = [['Fecha entrada','Huésped','Alojamiento','Canal','Total','Seña','Resto','Estado']];
+  STATE.reservas.filter(r => r.estado !== 'cancelada').forEach(r => {
+    rows.push([r.entrada, r.huesped, getAlojNombre(r.alojamiento), r.canal, r.total||0, r.senia||0, Math.max(0,(r.total||0)-(r.senia||0)), r.estado]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `caja_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  showToast('CSV exportado ✓', 'success');
+}
+
+// ===== CONFIG =====
+function guardarConfig() {
+  STATE.config.nombre = document.getElementById('cfg-nombre').value || STATE.config.nombre;
+  STATE.config.checkin = document.getElementById('cfg-checkin').value || STATE.config.checkin;
+  STATE.config.checkout = document.getElementById('cfg-checkout').value || STATE.config.checkout;
+  STATE.config.precioBase = parseFloat(document.getElementById('cfg-precio').value) || STATE.config.precioBase;
+  STATE.config.deposito = parseFloat(document.getElementById('cfg-deposito').value) || STATE.config.deposito;
+  STATE.config.minNoches = parseInt(document.getElementById('cfg-min-noches').value) || STATE.config.minNoches;
+  saveData();
+  showToast('Configuración guardada ✓', 'success');
+}
+
+// ===== UTILS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+// ===== HUÉSPEDES CRM =====
+function renderHuespedes() {
+  const q = document.getElementById('searchHuespedes')?.value?.toLowerCase() || '';
+  // Build unique guests from reservations
+  const guestMap = {};
+  STATE.reservas.forEach(r => {
+    if (!r.huesped) return;
+    const key = r.huesped.toLowerCase().trim();
+    if (!guestMap[key]) {
+      guestMap[key] = { nombre: r.huesped, email: r.email || '', tel: r.tel || '', reservas: [], totalGastado: 0 };
+    }
+    guestMap[key].reservas.push(r);
+    if (r.estado !== 'cancelada') guestMap[key].totalGastado += (r.total || 0);
+  });
+  const guests = Object.values(guestMap).filter(g => !q || g.nombre.toLowerCase().includes(q) || g.email.toLowerCase().includes(q));
+  guests.sort((a, b) => b.totalGastado - a.totalGastado);
+
+  const tbody = document.getElementById('huespedesTableBody');
+  if (!tbody) return;
+  if (guests.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">No hay huéspedes registrados aún</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = guests.map(g => {
+    const initials = g.nombre.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+    const ultRes = g.reservas.sort((a,b) => b.entrada.localeCompare(a.entrada))[0];
+    const veces = g.reservas.filter(r => r.estado !== 'cancelada').length;
+    const stars = veces >= 3 ? '★★★' : veces === 2 ? '★★☆' : '★☆☆';
+    return `<tr>
+      <td><div class="huesped-cell"><div class="huesped-avatar">${initials}</div><div>
+        <div>${g.nombre}</div>
+        <div class="crm-stars">${stars}</div>
+      </div></div></td>
+      <td><div style="font-size:12px">${g.email || '—'}</div><div style="font-size:12px;color:var(--text-muted)">${g.tel || ''}</div></td>
+      <td>${g.reservas.length} reserva${g.reservas.length !== 1 ? 's' : ''}</td>
+      <td>${fmtDate(ultRes?.entrada)}</td>
+      <td><strong>$${g.totalGastado.toLocaleString('es-AR')}</strong></td>
+      <td><div class="table-actions">
+        <button class="btn-icon" onclick="verHuesped('${encodeURIComponent(g.nombre)}')">Ver historial</button>
+        <button class="btn-icon" onclick="openWA('${g.tel}')">💬</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function verHuesped(nombreEnc) {
+  const nombre = decodeURIComponent(nombreEnc);
+  const reservas = STATE.reservas.filter(r => r.huesped === nombre);
+  document.getElementById('modalHuespedTitle').textContent = nombre;
+  const body = document.getElementById('modalHuespedBody');
+  const total = reservas.filter(r => r.estado !== 'cancelada').reduce((s,r) => s + (r.total||0), 0);
+  body.innerHTML = `
+    <div style="display:flex;gap:16px;margin-bottom:16px">
+      <div class="stat-card" style="flex:1"><span class="stat-label">Reservas</span><span class="stat-value" style="font-size:22px">${reservas.length}</span></div>
+      <div class="stat-card" style="flex:1"><span class="stat-label">Total gastado</span><span class="stat-value" style="font-size:22px">$${total.toLocaleString('es-AR')}</span></div>
+    </div>
+    <div style="font-size:13px;font-weight:500;margin-bottom:8px">Historial de estadías</div>
+    ${reservas.sort((a,b) => b.entrada.localeCompare(a.entrada)).map(r =>
+      `<div style="padding:10px;border-bottom:var(--border);font-size:13px">
+        <div style="display:flex;justify-content:space-between">
+          <span>${fmtDate(r.entrada)} → ${fmtDate(r.salida)}</span>
+          <span class="estado-badge estado-${r.estado}">${estadoLabel(r.estado)}</span>
+        </div>
+        <div style="color:var(--text-muted);font-size:11px;margin-top:3px">${getAlojNombre(r.alojamiento)} · $${(r.total||0).toLocaleString('es-AR')}</div>
+      </div>`
+    ).join('')}`;
+  openModal('modalHuesped');
+}
+
+document.getElementById('searchHuespedes')?.addEventListener('input', renderHuespedes);
+
+// ===== TARIFAS & TEMPORADAS =====
+function renderTemporadas() {
+  const list = document.getElementById('temporadasList');
+  if (!list) return;
+  const temporadas = STATE.temporadas || [];
+  if (temporadas.length === 0) {
+    list.innerHTML = `<div class="card"><div class="empty-state">No hay temporadas configuradas. Creá una para aplicar precios especiales por período.</div></div>`;
+  } else {
+    const colores = { alta: '#e74c3c', media: '#f39c12', baja: '#27ae60', finde: '#8e44ad' };
+    list.innerHTML = temporadas.map(t => {
+      const ajuste = parseFloat(t.ajuste) || 0;
+      return `<div class="temporada-card">
+        <div class="temporada-color" style="background:${colores[t.tipo]||'#aaa'}"></div>
+        <div class="temporada-info">
+          <div class="temporada-nombre">${t.nombre}</div>
+          <div class="temporada-fechas">${fmtDate(t.desde)} → ${fmtDate(t.hasta)} · Mín. ${t.min||2} noches</div>
+        </div>
+        <div class="temporada-ajuste ${ajuste >= 0 ? 'ajuste-pos' : 'ajuste-neg'}">${ajuste >= 0 ? '+' : ''}${ajuste}%</div>
+        <button class="btn-icon danger" onclick="deleteTemporada('${t.id}')">🗑️</button>
+      </div>`;
+    }).join('');
+  }
+
+  // Tarifas por alojamiento
+  const tablaWrap = document.getElementById('tarifasAlojList');
+  if (!tablaWrap) return;
+  if (STATE.alojamientos.length === 0) {
+    tablaWrap.innerHTML = '<div class="empty-state">Agregá alojamientos primero</div>';
+    return;
+  }
+  tablaWrap.innerHTML = `<table class="tarifas-aloj-table">
+    <thead><tr><th>Alojamiento</th><th>Precio base/noche</th><th>Precio fin de semana</th><th>Estancia mínima</th></tr></thead>
+    <tbody>${STATE.alojamientos.map(a => `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:50%;background:${a.color}"></div>${a.nombre}</div></td>
+      <td><input type="number" value="${a.precio||0}" onchange="updateTarifa('${a.id}','precio',this.value)" style="width:110px"></td>
+      <td><input type="number" value="${a.precioFinde||a.precio||0}" onchange="updateTarifa('${a.id}','precioFinde',this.value)" style="width:110px"></td>
+      <td><input type="number" value="${a.minNoches||2}" onchange="updateTarifa('${a.id}','minNoches',this.value)" style="width:80px"></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function guardarTemporada() {
+  const nombre = document.getElementById('temp-nombre').value.trim();
+  if (!nombre) { showToast('Nombre obligatorio', 'error'); return; }
+  if (!STATE.temporadas) STATE.temporadas = [];
+  STATE.temporadas.push({
+    id: uid(), nombre,
+    desde: document.getElementById('temp-desde').value,
+    hasta: document.getElementById('temp-hasta').value,
+    tipo: document.getElementById('temp-tipo').value,
+    ajuste: document.getElementById('temp-ajuste').value,
+    min: document.getElementById('temp-min').value
+  });
+  saveData();
+  closeModal('modalTemporada');
+  renderTemporadas();
+  showToast('Temporada guardada ✓', 'success');
+}
+
+function deleteTemporada(id) {
+  if (!confirm('¿Eliminar esta temporada?')) return;
+  STATE.temporadas = (STATE.temporadas||[]).filter(t => t.id !== id);
+  saveData();
+  renderTemporadas();
+}
+
+function updateTarifa(id, campo, valor) {
+  const a = STATE.alojamientos.find(a => a.id === id);
+  if (a) { a[campo] = parseFloat(valor)||0; saveData(); }
+}
+
+// ===== SERVICIOS EXTRAS =====
+function renderServicios() {
+  const grid = document.getElementById('serviciosGrid');
+  if (!grid) return;
+  const servicios = STATE.servicios || [];
+  if (servicios.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No hay servicios configurados. Agregá desayuno, traslados, limpieza intermedia y más.</div>';
+    return;
+  }
+  grid.innerHTML = servicios.map(s => `
+    <div class="servicio-card">
+      <div class="servicio-icono">${s.icono}</div>
+      <div class="servicio-info">
+        <div class="nombre">${s.nombre}</div>
+        <div class="precio">$${(s.precio||0).toLocaleString('es-AR')} / ${s.por}</div>
+        ${s.desc ? `<div class="desc">${s.desc}</div>` : ''}
+      </div>
+      <button class="servicio-del" onclick="deleteServicio('${s.id}')">✕</button>
+    </div>`).join('');
+}
+
+function renderServiciosCheck() {
+  const wrap = document.getElementById('r-servicios-check');
+  if (!wrap) return;
+  const servicios = STATE.servicios || [];
+  if (servicios.length === 0) {
+    wrap.innerHTML = '<span style="font-size:12px;color:var(--text-muted)">No hay servicios extras configurados</span>';
+    return;
+  }
+  wrap.innerHTML = servicios.map(s =>
+    `<div class="servicio-check-item" data-id="${s.id}" onclick="this.classList.toggle('selected')">
+      ${s.icono} ${s.nombre} <span style="font-size:11px;opacity:0.7">+$${(s.precio||0).toLocaleString('es-AR')}</span>
+    </div>`
+  ).join('');
+}
+
+function guardarServicio() {
+  const nombre = document.getElementById('srv-nombre').value.trim();
+  if (!nombre) { showToast('Nombre obligatorio', 'error'); return; }
+  if (!STATE.servicios) STATE.servicios = [];
+  STATE.servicios.push({
+    id: uid(), nombre,
+    precio: parseFloat(document.getElementById('srv-precio').value)||0,
+    por: document.getElementById('srv-por').value,
+    icono: document.getElementById('srv-icono').value,
+    desc: document.getElementById('srv-desc').value
+  });
+  saveData();
+  closeModal('modalServicio');
+  renderServicios();
+  renderServiciosCheck();
+  showToast('Servicio agregado ✓', 'success');
+}
+
+function deleteServicio(id) {
+  STATE.servicios = (STATE.servicios||[]).filter(s => s.id !== id);
+  saveData();
+  renderServicios();
+}
+
+// ===== COMUNICACIONES AUTOMÁTICAS =====
+const COMM_DEFAULTS = [
+  { id: 'confirmacion', titulo: '✅ Confirmación de reserva', when: 'Al confirmar una reserva', icono: '✅', bg: '#e8f5ee',
+    asunto: '¡Tu reserva en {alojamiento} está confirmada!',
+    mensaje: 'Hola {nombre}!\n\nTu reserva está confirmada 🎉\n\n📍 Alojamiento: {alojamiento}\n📅 Llegada: {entrada}\n📅 Salida: {salida}\n💰 Total: ${total}\n✅ Seña abonada: ${senia}\n\nCheck-in a partir de las {checkin_hora}hs. Te esperamos!\n\nSaludos,\nEl equipo de {nombre_propiedad}',
+    canal: 'ambos', activo: true },
+  { id: 'recordatorio', titulo: '⏰ Recordatorio 48hs antes', when: '48 horas antes del check-in', icono: '⏰', bg: '#fff0e0',
+    asunto: 'Te esperamos en {alojamiento} pasado mañana',
+    mensaje: 'Hola {nombre}!\n\nTe recordamos que tu estadía en {alojamiento} comienza el {entrada}.\n\n🕐 Check-in: desde las {checkin_hora}hs\n📍 Dirección: {direccion}\n💬 Cualquier consulta escribinos por WhatsApp\n\n¡Nos vemos pronto!',
+    canal: 'whatsapp', activo: true },
+  { id: 'bienvenida', titulo: '👋 Bienvenida al llegar', when: 'El día del check-in', icono: '👋', bg: '#e0e8ff',
+    asunto: '¡Bienvenido a {alojamiento}!',
+    mensaje: 'Hola {nombre}! Bienvenido/a a {alojamiento} 🏡\n\nEsperamos que tu estadía sea increíble.\n\nCualquier consulta no dudes en escribirnos.\n\n¡Que disfrutes!',
+    canal: 'whatsapp', activo: false },
+  { id: 'checkout', titulo: '🧳 Recordatorio de checkout', when: 'El día del check-out', icono: '🧳', bg: '#f0e0ff',
+    asunto: 'Recordatorio de check-out hoy',
+    mensaje: 'Hola {nombre}!\n\nTe recordamos que hoy es tu día de salida.\n\nCheck-out: hasta las {checkout_hora}hs\n\nFue un placer recibirte. ¡Esperamos verte pronto! 🌟',
+    canal: 'whatsapp', activo: true },
+  { id: 'poststay', titulo: '⭐ Pedido de reseña', when: '24 horas después del check-out', icono: '⭐', bg: '#fffbe0',
+    asunto: '¿Cómo fue tu estadía en {alojamiento}?',
+    mensaje: 'Hola {nombre}!\n\nEsperamos que hayas disfrutado tu estadía en {alojamiento}.\n\nNos gustaría mucho saber cómo te fue. ¿Podés dejarnos una reseña?\n\n¡Muchas gracias y hasta la próxima! 🙏',
+    canal: 'email', activo: false },
+];
+
+function initComunicaciones() {
+  if (!STATE.comunicaciones) {
+    STATE.comunicaciones = COMM_DEFAULTS.map(c => ({ ...c }));
+    saveData();
+  }
+}
+
+function renderComunicaciones() {
+  initComunicaciones();
+  const list = document.getElementById('comunicacionesList');
+  if (!list) return;
+  list.innerHTML = STATE.comunicaciones.map((c, idx) => `
+    <div class="comm-card">
+      <div class="comm-icon" style="background:${c.bg}">${c.icono}</div>
+      <div class="comm-body">
+        <div class="comm-titulo">${c.titulo}</div>
+        <div class="comm-when">${c.when} · Canal: ${c.canal}</div>
+        <div class="comm-preview">${c.mensaje.replace(/\n/g,'<br>')}</div>
+      </div>
+      <div class="comm-actions">
+        <label class="toggle"><input type="checkbox" ${c.activo?'checked':''} onchange="toggleComm(${idx},this.checked)"><span class="slider"></span></label>
+        <button class="btn-icon" onclick="editComm(${idx})">✏️</button>
+      </div>
+    </div>`).join('');
+}
+
+let editingCommIdx = null;
+function editComm(idx) {
+  editingCommIdx = idx;
+  const c = STATE.comunicaciones[idx];
+  document.getElementById('modalCommTitle').textContent = c.titulo;
+  document.getElementById('comm-asunto').value = c.asunto || '';
+  document.getElementById('comm-mensaje').value = c.mensaje || '';
+  document.getElementById('comm-canal').value = c.canal || 'ambos';
+  openModal('modalComm');
+}
+function toggleComm(idx, val) {
+  STATE.comunicaciones[idx].activo = val;
+  saveData();
+}
+function guardarComm() {
+  if (editingCommIdx === null) return;
+  STATE.comunicaciones[editingCommIdx].asunto = document.getElementById('comm-asunto').value;
+  STATE.comunicaciones[editingCommIdx].mensaje = document.getElementById('comm-mensaje').value;
+  STATE.comunicaciones[editingCommIdx].canal = document.getElementById('comm-canal').value;
+  saveData();
+  closeModal('modalComm');
+  renderComunicaciones();
+  showToast('Mensaje guardado ✓', 'success');
+}
+
+// ===== REPORTES VISUALES =====
+function renderReportes() {
+  const anio = parseInt(document.getElementById('reporteAnio')?.value || new Date().getFullYear());
+  const alojFiltro = document.getElementById('reporteAloj')?.value || '';
+
+  // Populate aloj filter
+  const selAloj = document.getElementById('reporteAloj');
+  if (selAloj && selAloj.options.length <= 1) {
+    STATE.alojamientos.forEach(a => {
+      const o = document.createElement('option');
+      o.value = a.id; o.textContent = a.nombre;
+      selAloj.appendChild(o);
+    });
+  }
+
+  const reservasFiltradas = STATE.reservas.filter(r =>
+    r.estado !== 'cancelada' &&
+    r.entrada.startsWith(anio.toString()) &&
+    (!alojFiltro || r.alojamiento === alojFiltro)
+  );
+
+  // Stats
+  const totalIngresos = reservasFiltradas.reduce((s,r) => s + (r.total||0), 0);
+  const noches = reservasFiltradas.reduce((s,r) => {
+    const n = Math.max(0,(new Date(r.salida)-new Date(r.entrada))/86400000);
+    return s + n;
+  }, 0);
+  const promEstancia = reservasFiltradas.length ? (noches / reservasFiltradas.length).toFixed(1) : '—';
+  const diasOcupados = new Set();
+  reservasFiltradas.forEach(r => {
+    let d = new Date(r.entrada);
+    while (d < new Date(r.salida)) { diasOcupados.add(d.toISOString().split('T')[0]); d.setDate(d.getDate()+1); }
+  });
+  const pctOcupacion = Math.round((diasOcupados.size / 365) * 100);
+
+  document.getElementById('repOcupacion').textContent = pctOcupacion + '%';
+  document.getElementById('repIngresos').textContent = '$' + totalIngresos.toLocaleString('es-AR');
+  document.getElementById('repReservas').textContent = reservasFiltradas.length;
+  document.getElementById('repEstancia').textContent = promEstancia + ' noches';
+
+  // Bar chart ingresos por mes
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const ingresosPorMes = Array(12).fill(0);
+  reservasFiltradas.forEach(r => {
+    const m = parseInt(r.entrada.split('-')[1]) - 1;
+    ingresosPorMes[m] += (r.total||0);
+  });
+  const maxIngreso = Math.max(...ingresosPorMes, 1);
+  const barChart = document.getElementById('barChartIngresos');
+  if (barChart) {
+    barChart.innerHTML = meses.map((mes, i) => {
+      const pct = Math.round((ingresosPorMes[i]/maxIngreso)*100);
+      const val = ingresosPorMes[i] > 0 ? '$'+Math.round(ingresosPorMes[i]/1000)+'k' : '';
+      return `<div class="bar-col">
+        <div class="bar-val">${val}</div>
+        <div class="bar-fill" style="height:${pct}%" title="$${ingresosPorMes[i].toLocaleString('es-AR')}"></div>
+        <div class="bar-label">${mes}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Donut canales
+  const canalCount = {};
+  reservasFiltradas.forEach(r => { canalCount[r.canal] = (canalCount[r.canal]||0) + 1; });
+  const totalRes = reservasFiltradas.length || 1;
+  const canalColors = { airbnb:'#FF5A5F', booking:'#003580', directo:'#8B6F47', alquiler:'#27ae60', vrbo:'#3D5AFE', instagram:'#a855f7', whatsapp:'#25D366' };
+  const donutWrap = document.getElementById('donutCanales');
+  if (donutWrap) {
+    let offset = 0; const r = 40; const circ = 2*Math.PI*r;
+    const slices = Object.entries(canalCount).map(([canal, count]) => {
+      const pct = count/totalRes; const dash = pct*circ; const gap = circ-dash;
+      const slice = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${canalColors[canal]||'#aaa'}" stroke-width="16" stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"/>`;
+      offset += dash;
+      return { slice, canal, count, color: canalColors[canal]||'#aaa' };
+    });
+    donutWrap.innerHTML = `
+      <svg class="donut-svg" width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--sand)" stroke-width="16"/>
+        ${slices.map(s=>s.slice).join('')}
+      </svg>
+      <div class="donut-legend">
+        ${slices.map(s => `<div class="legend-item"><div class="legend-dot" style="background:${s.color}"></div>${canalLabel(s.canal)} <span style="color:var(--text-muted);margin-left:4px">${s.count}</span></div>`).join('')}
+      </div>`;
+  }
+
+  // Heatmap ocupación mensual
+  const heatmap = document.getElementById('heatmapOcupacion');
+  if (heatmap) {
+    const diasPorMes = [31,28,31,30,31,30,31,31,30,31,30,31];
+    const ocupPorMes = Array(12).fill(0);
+    reservasFiltradas.forEach(r => {
+      let d = new Date(r.entrada);
+      while (d < new Date(r.salida)) {
+        if (d.getFullYear() === anio) ocupPorMes[d.getMonth()]++;
+        d.setDate(d.getDate()+1);
+      }
+    });
+    const maxAlojs = Math.max(1, STATE.alojamientos.length);
+    const mesesCortos = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    let html = '<div class="heatmap-grid">';
+    html += `<div class="hm-cell hm-label"></div>`;
+    mesesCortos.forEach(m => { html += `<div class="hm-cell hm-header">${m}</div>`; });
+    // Occupation row
+    html += `<div class="hm-cell hm-label" style="font-size:11px;color:var(--text-muted)">Ocup.</div>`;
+    ocupPorMes.forEach((dias, i) => {
+      const pct = Math.min(100, Math.round((dias/(diasPorMes[i]*maxAlojs))*100));
+      const alpha = pct/100;
+      const bg = `rgba(139,111,71,${alpha})`;
+      const color = pct > 50 ? 'white' : 'var(--text)';
+      html += `<div class="hm-cell" style="background:${bg};color:${color}">${pct}%</div>`;
+    });
+    html += '</div>';
+    heatmap.innerHTML = html;
+  }
+}
+
+// ===== MOTOR DE RESERVAS PÚBLICO =====
+function guardarMotorConfig() {
+  STATE.motorConfig = {
+    bienvenida: document.getElementById('motor-bienvenida').value,
+    color: document.getElementById('motor-color').value,
+    politica: document.getElementById('motor-politica').value,
+    url: document.getElementById('motor-url').value
+  };
+  saveData();
+  updateEmbedCode();
+  updateMotorPreview();
+  showToast('Configuración del motor guardada ✓', 'success');
+}
+
+function updateEmbedCode() {
+  const url = STATE.motorConfig?.url || 'https://mialojamiento.com';
+  const embed = `<!-- Motor de Reservas TuAlojamiento -->
+<iframe src="${window.location.href}?motor=1" width="100%" height="500" frameborder="0" style="border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.1)"></iframe>`;
+  const el = document.getElementById('embedCode');
+  if (el) el.value = embed;
+}
+
+function copyEmbed() {
+  const el = document.getElementById('embedCode');
+  if (el) { el.select(); document.execCommand('copy'); showToast('Código copiado ✓', 'success'); }
+}
+
+function previewMotor() { updateMotorPreview(); }
+
+function updateMotorPreview() {
+  const cfg = STATE.motorConfig || {};
+  const prev = document.getElementById('prev-bienvenida');
+  if (prev) prev.textContent = cfg.bienvenida || '¡Bienvenidos! Reservá tu estadía directamente aquí.';
+  const polText = document.getElementById('motor-politica-text');
+  if (polText) polText.textContent = cfg.politica || 'Cancelación gratuita hasta 7 días antes.';
+  const btnMotor = document.getElementById('btnMotorReservar');
+  if (btnMotor) btnMotor.style.background = cfg.color || 'var(--text)';
+
+  // Populate alojamiento select
+  const sel = document.getElementById('prev-alojamiento');
+  if (sel) {
+    sel.innerHTML = STATE.alojamientos.map(a => `<option value="${a.id}">${a.nombre}</option>`).join('');
+  }
+}
+
+// Calculate preview price on dates change
+function calcMotorPrice() {
+  const entrada = document.getElementById('prev-entrada')?.value;
+  const salida = document.getElementById('prev-salida')?.value;
+  const alojId = document.getElementById('prev-alojamiento')?.value;
+  if (!entrada || !salida || !alojId) return;
+  const noches = Math.max(0,(new Date(salida)-new Date(entrada))/86400000);
+  const aloj = STATE.alojamientos.find(a => a.id === alojId);
+  if (!aloj || noches <= 0) return;
+
+  // Apply temporada pricing
+  let precioBase = aloj.precio || 0;
+  const temporadaActiva = (STATE.temporadas||[]).find(t => entrada >= t.desde && entrada <= t.hasta);
+  if (temporadaActiva) {
+    const ajuste = parseFloat(temporadaActiva.ajuste)||0;
+    precioBase = Math.round(precioBase * (1 + ajuste/100));
+  }
+  const total = noches * precioBase;
+  const wrap = document.getElementById('prev-precio-wrap');
+  const val = document.getElementById('prev-precio');
+  if (wrap && val) {
+    wrap.style.display = 'flex';
+    val.textContent = '$' + total.toLocaleString('es-AR') + ` (${noches} noche${noches!==1?'s':''})`;
+  }
+}
+
+['prev-entrada','prev-salida','prev-alojamiento'].forEach(id => {
+  document.getElementById(id)?.addEventListener('change', calcMotorPrice);
+});
+
+function motorReservar() {
+  const entrada = document.getElementById('prev-entrada')?.value;
+  const salida = document.getElementById('prev-salida')?.value;
+  const alojId = document.getElementById('prev-alojamiento')?.value;
+  if (!entrada || !salida) { showToast('Seleccioná fechas', 'error'); return; }
+  const noches = Math.max(0,(new Date(salida)-new Date(entrada))/86400000);
+  if (noches <= 0) { showToast('La salida debe ser posterior a la entrada', 'error'); return; }
+  // Check availability
+  const conflicto = STATE.reservas.find(r => r.alojamiento === alojId && r.estado !== 'cancelada' && r.entrada < salida && r.salida > entrada);
+  if (conflicto) {
+    showToast('⚠️ No hay disponibilidad en esas fechas para ese alojamiento', 'error');
+    return;
+  }
+  const aloj = STATE.alojamientos.find(a => a.id === alojId);
+  const total = document.getElementById('prev-precio')?.textContent || '';
+  document.getElementById('motorResultInfo').innerHTML = `
+    <div><strong>${aloj?.nombre || ''}</strong></div>
+    <div style="margin-top:4px;color:var(--text-muted)">📅 ${fmtDate(entrada)} → ${fmtDate(salida)} · ${noches} noches</div>
+    <div style="color:var(--accent);font-weight:500;margin-top:4px">${total}</div>`;
+  openModal('modalMotorResult');
+}
+
+function confirmarReservaPublica() {
+  const nombre = document.getElementById('pub-nombre').value.trim();
+  const email = document.getElementById('pub-email').value.trim();
+  if (!nombre || !email) { showToast('Nombre y email obligatorios', 'error'); return; }
+
+  const entrada = document.getElementById('prev-entrada').value;
+  const salida = document.getElementById('prev-salida').value;
+  const alojId = document.getElementById('prev-alojamiento').value;
+  const noches = Math.max(0,(new Date(salida)-new Date(entrada))/86400000);
+  const aloj = STATE.alojamientos.find(a => a.id === alojId);
+  let precioBase = aloj?.precio||0;
+  const temporadaActiva = (STATE.temporadas||[]).find(t => entrada >= t.desde && entrada <= t.hasta);
+  if (temporadaActiva) precioBase = Math.round(precioBase*(1+parseFloat(temporadaActiva.ajuste||0)/100));
+  const total = noches * precioBase;
+
+  const reserva = {
+    id: uid(), huesped: nombre, email,
+    tel: document.getElementById('pub-tel').value,
+    canal: 'directo',
+    alojamiento: alojId,
+    huespedes: 2, entrada, salida,
+    precioNoche: precioBase, total,
+    senia: 0, estado: 'pendiente',
+    notas: document.getElementById('pub-notas').value,
+    creadoEn: new Date().toISOString()
+  };
+
+  STATE.reservas.push(reserva);
+  saveData();
+  closeModal('modalMotorResult');
+  renderReservas(); renderDashboard();
+  showToast(`Solicitud de ${nombre} recibida ✓`, 'success');
+}
+
+// ===== EXTENDED SAVE & LOAD =====
+const _origSave = saveData;
+saveData = function() {
+  localStorage.setItem('reservasApp', JSON.stringify({
+    reservas: STATE.reservas,
+    alojamientos: STATE.alojamientos,
+    canales: STATE.canales,
+    config: STATE.config,
+    temporadas: STATE.temporadas || [],
+    servicios: STATE.servicios || [],
+    comunicaciones: STATE.comunicaciones || [],
+    motorConfig: STATE.motorConfig || {}
+  }));
+};
+
+const _origLoad = loadData;
+// Patch loadData to also load new state fields
+const origLoadDataFn = loadData;
+function loadDataExtended() {
+  const saved = localStorage.getItem('reservasApp');
+  if (saved) {
+    const d = JSON.parse(saved);
+    STATE.temporadas = d.temporadas || [];
+    STATE.servicios = d.servicios || [];
+    STATE.comunicaciones = d.comunicaciones || null;
+    STATE.motorConfig = d.motorConfig || {};
+  }
+}
+// Call extended loader after initial load
+document.addEventListener('DOMContentLoaded', () => {
+  loadDataExtended();
+  updateMotorPreview();
+  updateEmbedCode();
+}, { once: true });
+
+// ===== EXTENDED NAVIGATE =====
+const origNavigate = navigate;
+navigate = function(section) {
+  origNavigate(section);
+  if (section === 'huespedes') { renderHuespedes(); }
+  if (section === 'tarifas') { renderTemporadas(); }
+  if (section === 'servicios') { renderServicios(); }
+  if (section === 'comunicaciones') { renderComunicaciones(); }
+  if (section === 'reportes') { renderReportes(); }
+  if (section === 'motorReservas') { updateMotorPreview(); updateEmbedCode(); renderServiciosCheck(); }
+};
+
+// Also render servicios check when opening reserva modal
+const origOpenReserva = openReservaModal;
+openReservaModal = function(reserva) {
+  origOpenReserva(reserva);
+  setTimeout(renderServiciosCheck, 50);
+};
+
+</script>
+</body>
+</html>
